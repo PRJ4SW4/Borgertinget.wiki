@@ -1,92 +1,90 @@
-## Indholdsfortegnelse
-0. Anvendelse af applikation
-    - 0.1 Anvendelse af pgAdmin interface
-    - 0.2 Kør og tilgå .NET- og React-applikation
-    - 0.3 Login med testkonto
-    - 0.4 Opret egen konto
-1. Introduktion
-2. Teknologier
-3. Opsætning af .NET backend
-4. Opsætning af Docker Compose med PostgreSQL og pgAdmin
-    - 4.1 Hent images
-    - 4.2 Oprettelse af docker-compose.yml
-    - 4.3 Start af containeren
-    - 4.4 Konfiguration af databaseforbindelse
-5. Opsætning af React frontend
-6. Implementering af brugerautentifikation
-7. Implementering af email-verifikation
-8. Fejlfinding
-9. Afslutning
+## Table of Contents
+0. Application Usage
+    - 0.1 Using the pgAdmin Interface
+    - 0.2 Running and Accessing the .NET and React Application
+    - 0.3 Logging in with a Test Account
+    - 0.4 Creating Your Own Account
+1. Introduction
+2. Technologies
+3. Setting Up the .NET Backend
+4. Setting Up Docker Compose with PostgreSQL and pgAdmin
+    - 4.1 Downloading Images
+    - 4.2 Creating the docker-compose.yml File
+    - 4.3 Starting the Container
+    - 4.4 Configuring the Database Connection
+5. Setting Up the React Frontend
+6. Implementing User Authentication
+7. Implementing Email Verification
+8. Troubleshooting
+9. Conclusion
 
-## 0. Anvendelse af applikation
-Her beskrives anvendelsen af applikationen efter opsætning:
+## 0. Application Usage
+This section describes how to use the application after setup:
 
-### 0.1 Anvendelse af pgAdmin interface
-Hvis ikke du allerede har et PostgreSQL server image og et pgAdmin4 image køres disse kommandoer i powershell:
+### 0.1 Using the pgAdmin Interface
+If you do not already have a PostgreSQL server image and a pgAdmin4 image, run the following commands in PowerShell:
 ```
 docker pull postgres
 docker pull dpage/pgadmin4
 ```
-For at starte containeren køres "docker-compose up -d" i powershell. Du skal være i den mappe, hvis din **docker-compose.yml** fil er.
+To start the container, run "docker-compose up -d" in PowerShell. You must be in the directory where your **docker-compose.yml** file is located.
 
-**Bemærk:** Docker Desktop skal være kørende for, at containeren kan køre, ellers kan du ikke tilgå pgAdmin eller serveren.
+**Note:** Docker Desktop must be running for the container to function; otherwise, you cannot access pgAdmin or the server.
 
-Tilgå http://localhost:5050/ i din web browser for at komme ind på pgAdmin. Her indtastes de brugeroplysninger, som findes i din docker-compose fil:
+Access http://localhost:5050/ in your web browser to log in to pgAdmin. Use the credentials specified in your docker-compose file:
 
 ![pgAdmin login](https://github.com/user-attachments/assets/c773237f-c3ec-4e90-9d7d-207408ce89fe)
 
-For at forbinde serveren til pgAdmin gøres følgende:
+To connect the server to pgAdmin, follow these steps:
 
-1. Tryk på "Add New Server".
-2. Inde i **General** tilføjer du ved "Name" det navn du vil give databasen inde i panelet.
-3. Inde i **Connection** tilføjer du
+1. Click "Add New Server."
+2. In **General**, enter a name for the database panel.
+3. In **Connection**, enter the following:
     - Host name/address: my-postgres-db
     - Port: 5432
     - Maintenance database: postgres
     - Username: borgertinget
     - Password: borgertinget123
-4. Tryk på "Save"
+4. Click "Save"
 
-Tabellen "Users" findes ved Databases -> borgertinget -> Schemas -> public -> Tables
+The "Users" table can be found under Databases -> borgertinget -> Schemas -> public -> Tables.
 
-## 0.2 Kør og tilgå .NET- og React-applikation
-Du skal have to terminaler åbne.
+## 0.2 Running and Accessing the .NET and React Application
+You need to open two terminal windows.
 
-I den ene terminal skal du være i mappen "backend", og her kører du:
-
+In one terminal, navigate to the "backend" folder and run:
 ```
 dotnet run
 ```
 
-I den anden terminal skal du være i mappen "frontend", og her kører du:
+In the other terminal, navigate to the "frontend" folder and run:
 ```
 npm run dev
 ```
 
-**Bemærk:** Hvis du får en fejl omkring disabled scripts, skal du køre dette i terminalen først:
-
+**Note:** If you encounter an error regarding disabled scripts, run the following command in the terminal first:
 ```
 Set-ExecutionPolicy Unrestricted -Scope Process
 ```
-Du kan nu tilgå hjemmesiden ved http://localhost:5173/ og swagger ved http://localhost:5218/swagger/
+You can now access the website at http://localhost:5173/ and Swagger at http://localhost:5218/swagger/.
 
-## 0.3 Login med testkonto
+## 0.3 Logging in with a Test Account
 N/A
 
-## 0.4 Opret egen konto
-Når du er inde på loginsiden skal du:
-1. Tryk på "her"
-2. Indtast godkendte brugeroplysninger
-    * Kodeord skal være mindst 8 tegn, mindst et stort tegn og mindst et tal
-3. Tryk på "Opret konto" og vent på succes-besked
-4. Gå ind på din e-mail, og find den sendte mail fra borgertinget
-5. Tryk på verifikationslinket
-6. Du kan nu logge ind
+## 0.4 Creating Your Own Account
+On the login page:
+1. Click "here."
+2. Enter valid user information.
+    * The password must be at least 8 characters long, contain at least one uppercase letter, and one number.
+3. Click "Create Account" and wait for a success message.
+4. Check your email for a verification message from borgertinget.
+5. Click the verification link.
+6. You can now log in.
 
-## 1. Introduktion
-Denne dokumentation beskriver den samlede implementering af brugergodkendelse og e-mail-verifikation i vores .NET/React applikation. Løsningen inkluderer en Docker Compose-opsætning med PostgreSQL og pgAdmin.
+## 1. Introduction
+This documentation describes the complete implementation of user authentication and email verification in our .NET/React application. The solution includes a Docker Compose setup with PostgreSQL and pgAdmin.
 
-## 2. Teknologier
+## 2. Technologies
 * .NET 9+
 * React 18+
 * PostgreSQL 14
@@ -94,8 +92,8 @@ Denne dokumentation beskriver den samlede implementering af brugergodkendelse og
 * Docker + Docker Compose
 * MailKit + MimeKit
 
-## 3. Opsætning af .NET backend
-Et .NET projekt med version 9.0 er allerede oprettet. Inde i mappen med .csproj-filen tilføjes
+## 3. Setting Up the .NET Backend
+A .NET 9.0 project is already created. Inside the folder containing the .csproj file, add the following packages:
 ```
 dotnet add package BCrypt.Net-Next
 dotnet add package MailKit
@@ -107,25 +105,25 @@ dotnet add package Microsoft.EntityFrameworkCore.Tools
 dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
 dotnet add package Swashbuckle.AspNetCore
 ```
-Kort fortalt gør pakkerne følgende:
-* BCrypt anvendes til hashing og validering af passwords.
-* MailKit er en e-mail-klient, som bruges til at sende/modtage e-mails i appikationer.
-* JwtBearer tilføjer JWT-tokens til applikationen (se afsnit 6 om brugerautentifikation).
-* OpenApi tilføjer Swagger dokumentation (anvendt under udvikling).
-* EntityFrameWorkCore(.*) anvendes til arbejde med database.
-    * EntityFrameWorkCore.PostGreSQL muliggør integration mellem EF Core og PostgreSQL databaser.
-* Swashbuckle.AspNetCore gør det muligt at teste API-endpoints gennem en interaktiv ui.
+A brief explanation of these packages:
+* BCrypt is used for hashing and validating passwords.
+* MailKit is an email client used for sending/receiving emails.
+* JwtBearer enables JWT token authentication (see section 6 on user authentication).
+* OpenAPI provides Swagger documentation (used during development).
+* EntityFrameworkCore(.*) is used for database operations.
+    * EntityFrameworkCore.PostgreSQL allows integration between EF Core and PostgreSQL databases.
+* Swashbuckle.AspNetCore enables API endpoint testing through an interactive UI.
 
-## 4. Opsætning af Docker Compose med PostgreSQL og pgAdmin
-### 4.1 Hent images
-Kør disse kommandoer i powershell for at hente images til PostgreSQL og pgAdmin:
+## 4. Setting Up Docker Compose with PostgreSQL and pgAdmin
+### 4.1 Downloading Images
+Run the following commands in PowerShell to download images for PostgreSQL and pgAdmin:
 ```
 docker pull postgres
 docker pull dpage/pgadmin4
 ```
 
-### 4.2 Oprettelse af docker-compose.yml
-Der oprettes én docker container, som indeholder to images: selve PostgreSQL serveren og pgAdmin panelet:
+### 4.2 Creating the docker-compose.yml File
+A single Docker container will contain two images: the PostgreSQL server and the pgAdmin panel:
 ```
 services:
   db:
@@ -149,49 +147,49 @@ services:
     ports:
       - "5050:80"
 ```
-### 4.3 Start af containeren
-For at starte containeren køres "docker-compose up -d" i terminalen.
+### 4.3 Starting the Container
+To start the container, run "docker-compose up -d" in the terminal.
 
-**Bemærk:** Docker Desktop skal være kørende for, at containeren kan køre, ellers kan du ikke tilgå pgAdmin eller serveren. Se afsnit 0.1 for dokumentation af forbindelse mellem PostgreSQL og pgAdmin.
+**Note:** Docker Desktop must be running for the container to function; otherwise, you cannot access pgAdmin or the server. See section 0.1 for documentation on connecting PostgreSQL and pgAdmin.
 
-### 4.4 Konfiguration af databaseforbindelse
-I dit .NET projekt tilføjes følgende til filen "appsettings.json":
+### 4.4 Configuring the Database Connection
+In your .NET project, add the following to "appsettings.json":
 ```
 "ConnectionStrings": {
       "DefaultConnection": "Host=localhost;Port=5432;Database=borgertinget;Username=borgertinget;Password=borgertinget123"
     },
 ```
-I Program.cs skal forbindelsen mellem PostgreSQL serveren og .NET oprettes under opstart:
+In Program.cs, establish the connection between the PostgreSQL server and .NET:
 ```
 using Microsoft.EntityFrameworkCore;
 (...)
 builder.Services.AddDbContext<DataContext>(options => options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
 (...)
 ```
-## 5. Opsætning af React frontend
-**Bemærk:** Hvis der under opsætning eller kørsel af dit React projekt kommer en fejl med "running scripts is disabled", så kør følgende kommando:
+## 5. Setting Up the React Frontend
+**Note:** If you encounter an error stating "running scripts is disabled" while setting up or running your React project, execute the following command:
 ```
 Set-ExecutionPolicy Unrestricted -Scope Process
 ```
 
-I root mappen køres følgende kommando i terminalen:
+In the root directory, run the following command in the terminal:
 ```
 npm create vite@latest frontend --template react
 ```
+Follow the setup instructions:
+* Select React as the framework.
+* Choose TypeScript as the variant.
 
-Følg nu opsætning i terminalen:
-* Vælg React som framework
-* Vælg TypeScript som variant
-
-Inde i frontend mappen skal følgende skrives i terminalen:
+Inside the "frontend" folder, run the following commands in the terminal:
 ```
 npm install
 npm install axios react-router-dom
 npm run dev
 ```
-Nu kan du tilgå hjemmesiden ved http://localhost:5173/
+You can now access the website at http://localhost:5173/
 
-## 6. Implementering af brugerautentifikation
-## 7. Implementering af email-verifikation
-## 8. Fejlfinding
-## 9. Afslutning
+## 6. Implementing User Authentication
+## 7. Implementing Email Verification
+## 8. Troubleshooting
+## 9. Conclusion
+
