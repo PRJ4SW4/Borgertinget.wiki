@@ -1,9 +1,17 @@
 ## Indholdsfortegnelse
 0. Anvendelse af applikation
+    - 0.1 Anvendelse af pgAdmin interface
+    - 0.2 Kør og tilgå .NET- og React-applikation
+    - 0.3 Login med testkonto
+    - 0.4 Opret egen konto
 1. Introduktion
 2. Teknologier
 3. Opsætning af .NET backend
 4. Opsætning af Docker Compose med PostgreSQL og pgAdmin
+    - 4.1 Hent images
+    - 4.2 Oprettelse af docker-compose.yml
+    - 4.3 Start af containeren
+    - 4.4 Konfiguration af databaseforbindelse
 5. Opsætning af React frontend
 6. Implementering af brugerautentifikation
 7. Implementering af email-verifikation
@@ -13,7 +21,7 @@
 ## 0. Anvendelse af applikation
 Her beskrives anvendelsen af applikationen efter opsætning:
 
-### 0.1 Forbindelse til PostgreSQL via pgAdmin
+### 0.1 Anvendelse af pgAdmin interface
 Hvis ikke du allerede har et PostgreSQL server image og et pgAdmin4 image køres disse kommandoer i powershell:
 ```
 docker pull postgres
@@ -25,7 +33,7 @@ For at starte containeren køres "docker-compose up -d" i powershell. Du skal v�
 
 Tilgå http://localhost:5050/ i din web browser for at komme ind på pgAdmin. Her indtastes de brugeroplysninger, som findes i din docker-compose fil:
 
-![](../images/pgAdmin%20login.JPG)
+![pgAdmin login](https://github.com/user-attachments/assets/c773237f-c3ec-4e90-9d7d-207408ce89fe)
 
 For at forbinde serveren til pgAdmin gøres følgende:
 
@@ -39,7 +47,9 @@ For at forbinde serveren til pgAdmin gøres følgende:
     - Password: borgertinget123
 4. Tryk på "Save"
 
-## 0.2 Kør applikationen
+Tabellen "Users" findes ved Databases -> borgertinget -> Schemas -> public -> Tables
+
+## 0.2 Kør og tilgå .NET- og React-applikation
 Du skal have to terminaler åbne.
 
 I den ene terminal skal du være i mappen "backend", og her kører du:
@@ -58,13 +68,23 @@ npm run dev
 ```
 Set-ExecutionPolicy Unrestricted -Scope Process
 ```
+Du kan nu tilgå hjemmesiden ved http://localhost:5173/ og swagger ved http://localhost:5218/swagger/
 
-Du kan nu tilgå hjemmesiden ved http://localhost:5173/
+## 0.3 Login med testkonto
+N/A
 
-
+## 0.4 Opret egen konto
+Når du er inde på loginsiden skal du:
+1. Tryk på "her"
+2. Indtast godkendte brugeroplysninger
+    * Kodeord skal være mindst 8 tegn, mindst et stort tegn og mindst et tal
+3. Tryk på "Opret konto" og vent på succes-besked
+4. Gå ind på din e-mail, og find den sendte mail fra borgertinget
+5. Tryk på verifikationslinket
+6. Du kan nu logge ind
 
 ## 1. Introduktion
-Denne dokumentation beskriver den samlede implementering af brugergodkendelse og email-verifikation i vores .NET/React applikation. Løsningen inkluderer en Docker Compose-opsætning med PostgreSQL og pgAdmin.
+Denne dokumentation beskriver den samlede implementering af brugergodkendelse og e-mail-verifikation i vores .NET/React applikation. Løsningen inkluderer en Docker Compose-opsætning med PostgreSQL og pgAdmin.
 
 ## 2. Teknologier
 * .NET 9+
@@ -107,8 +127,6 @@ docker pull dpage/pgadmin4
 ### 4.2 Oprettelse af docker-compose.yml
 Der oprettes én docker container, som indeholder to images: selve PostgreSQL serveren og pgAdmin panelet:
 ```
-version: '3.8'
-
 services:
   db:
     image: postgres:14
@@ -156,14 +174,24 @@ builder.Services.AddDbContext<DataContext>(options => options.UseNpgsql(builder.
 Set-ExecutionPolicy Unrestricted -Scope Process
 ```
 
-Der laves en ny mappe "frontend". Inde i den køres følgende kommando i terminalen:
+I root mappen køres følgende kommando i terminalen:
 ```
-npm create vite@latest jwt-react --template react
+npm create vite@latest frontend --template react
 ```
 
 Følg nu opsætning i terminalen:
 * Vælg React som framework
 * Vælg TypeScript som variant
 
-Nu kan 
-``````
+Inde i frontend mappen skal følgende skrives i terminalen:
+```
+npm install
+npm install axios react-router-dom
+npm run dev
+```
+Nu kan du tilgå hjemmesiden ved http://localhost:5173/
+
+## 6. Implementering af brugerautentifikation
+## 7. Implementering af email-verifikation
+## 8. Fejlfinding
+## 9. Afslutning
