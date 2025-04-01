@@ -1,3 +1,3 @@
 Welcome to the Borgertinget wiki!
 
-[CICD Setup](CICD_Test_Setup)
+[CICD Setup](CICD Dummy Test Setup)
