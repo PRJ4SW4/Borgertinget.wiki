@@ -14,7 +14,7 @@
     - 4.4 Configuring the Database Connection
 5. Setting Up the React Frontend
 6. Implementing User Authentication
-7. Implementing Email Verification
+7. Implementing E-mail Verification
 8. Troubleshooting
 9. Conclusion
 
@@ -62,14 +62,16 @@ In the other terminal, navigate to the "frontend" folder and run:
 npm run dev
 ```
 
-**Note:** If you encounter an error regarding disabled scripts, run the following command in the terminal first:
+**Note:** If you encounter an error regarding disabled scripts, run the following command in PowerShell **as Administrator**:
 ```
-Set-ExecutionPolicy Unrestricted -Scope Process
+Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
 ```
-You can now access the website at http://localhost:5173/ and Swagger at http://localhost:5218/swagger/.
+This allows locally created scripts to run. You can now access the website at http://localhost:5173/ and Swagger at http://localhost:5218/swagger/.
 
 ## 0.3 Logging in with a Test Account
-N/A
+On the login page, use the following user information:
+* E-mail/Username: "dev@testing.com" / "dev"
+* Password: "Dev12345"
 
 ## 0.4 Creating Your Own Account
 On the login page:
@@ -189,7 +191,115 @@ npm run dev
 You can now access the website at http://localhost:5173/
 
 ## 6. Implementing User Authentication
-## 7. Implementing Email Verification
+### 6.1 Setting up the "Users" table
+Create a folder "Models" which is to be used for designing the tables for the database. In a file "User.cs", create the class "User":
+```
+namespace backend.Models
+{
+    public class User
+    {
+        public int Id { get; set; }
+
+        public string Email { get; set; } = null!;
+        public string UserName { get; set; } = null!;
+        public string PasswordHash { get; set; } = null!;
+        public bool IsVerified { get; set; } = false;
+        public string? VerificationToken { get; set; }
+    }
+}
+```
+Create another folder "Data" which stores files for creating new tables for the database. For now we can use a hardcoded dev user to skip registration and verification. In a file "DataContext.cs", insert the following:
+```
+using Microsoft.EntityFrameworkCore;
+using backend.Models;
+
+namespace backend.Data;
+
+public class DataContext : DbContext
+{
+    public DataContext(DbContextOptions<DataContext> options) : base(options)
+    {
+    }
+
+    public DbSet<User> Users { get; set; } = null!;
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+
+        // Hardcoded user for testing purposes
+        var id = 1;
+        var email = "dev@testing.com";
+        var username = "dev";
+        var password = BCrypt.Net.BCrypt.HashPassword("Dev12345");
+
+        modelBuilder.Entity<User>().HasData(new User
+        {
+            Id = id,
+            Email = email,
+            UserName = username,
+            PasswordHash = password,
+            IsVerified = true,
+            VerificationToken = null
+        });
+    }
+}
+```
+
+Now run:
+```
+dotnet ef migrations add <choose a name for your migration>
+dotnet ef database update
+```
+
+**Note:** Your docker container with your PostgreSQL image **HAS** to be running in order to update the database with your migrations!
+
+Inside pgAdmin (http://localhost:5050/) the "Users" table should now be available at Databases -> borgertinget -> Schemas -> public -> Tables.
+
+To see if the dev object has been inserted into the database, right-click on the table -> Scripts -> SELECT Script. Execute the script and you should see the following:
+
+![pdAdmin_devUser](https://github.com/user-attachments/assets/ee196570-e71f-49e5-8dfd-816087d71b5e)
+
+### 6.2 Controllers for login and registration
+In this section we will create our controllers for user registration and login. We will also create DTO's so the data transferring only contains the necessary data.
+
+Create a folder "DTO" and store two files inside it: LoginDTO.cs and RegisterUserDTO.cs:
+
+```
+public class LoginDto
+{
+    public string EmailOrUsername { get; set; }
+    public string Password { get; set; }
+}
+```
+
+```
+using System.ComponentModel.DataAnnotations;
+
+namespace backend.DTOs
+{
+    public class RegisterUserDto
+    {
+        [Required(ErrorMessage = "Brugernavn er påkrævet")]
+        public string Username { get; set; }
+
+        [Required(ErrorMessage = "Email er påkrævet")]
+        [EmailAddress(ErrorMessage = "Email er ikke gyldig")]
+        public string Email { get; set; }
+
+        [Required(ErrorMessage = "Password er påkrævet")]
+        [RegularExpression(
+            pattern: @"^(?=.*[A-Z])(?=.*[a-z])(?=.*\d).{8,}$",
+            ErrorMessage = "Kodeordet skal have mindst 8 tegn, mindst én stor og én lille bogstav, samt mindst ét tal")]
+        public string Password { get; set; }
+    }
+}
+```
+
+In RegisterUserDTO.cs, we can specify requirements for the e-mail and password. In our case:
+* E-mail should be in an e-mail format (obviously)
+* Password shall have at least 8 characters with at least one uppercase letter, one lowercase letter, and one number
+
+## 7. Implementing E-mail Verification
 ## 8. Troubleshooting
 ## 9. Conclusion
-
