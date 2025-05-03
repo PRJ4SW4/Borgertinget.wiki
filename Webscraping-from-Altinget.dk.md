@@ -1,5 +1,7 @@
 # Altinget Calendar Scraper
 
+![image](https://github.com/user-attachments/assets/9bfd0963-8d19-4659-b7cc-9f96068b7b47)
+
 ## Overview
 
 This system automatically scrapes calendar events from the public Altinget calendar (`https://www.altinget.dk/kalender`), processes the data, and synchronizes it with our application's database. This ensures our internal calendar reflects relevant upcoming political events.
