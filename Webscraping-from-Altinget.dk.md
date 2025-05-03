@@ -9,7 +9,7 @@ This system automatically scrapes calendar events from the public Altinget calen
 1.  **Scraping:** Fetches the HTML content of the Altinget calendar page.
 2.  **Parsing:** Uses `HtmlAgilityPack` with specific XPath selectors to extract event details: Date, Time, Title, Location (if available), and the unique Source URL (`href`) for each event link.
 3.  **Data Processing:**
-    *   Parses dates and times using Danish culture (`da-DK`).
+    *   Parses dates and times using Danish time (`da-DK`).
     *   Converts the parsed local date/time (assumed Copenhagen time) to UTC (`DateTimeOffset`) for consistent storage.
     *   Handles potential parsing errors gracefully.
 4.  **Database Synchronization (`RunAutomation`):**
